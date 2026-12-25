@@ -987,7 +987,8 @@ static void airDoAction(int i) {
     case 4: airAnimating = false; airECUMode = 0;
             airStopwatch = false; airClock = false;
             strcpy(airDigits, "------"); airDisplay("911930"); break;
-    case 5: airLed = !airLed;
+    case 5: airFade = false;
+            airLed = !airLed;
             airCmd(airLed ? "LED:ON" : "LED:OFF"); airSave(); break;
     case 6: airColor = (airColor + 1) % 6;
             airCmd(String("LED:COLOR:") + airColor); airSave(); break;
@@ -1316,6 +1317,11 @@ static void airInit() {
     airCmd(airBuzz ? "BUZZ:ON" : "BUZZ:OFF");
     airCmd("DOTS:ON");
     airSetClock();
+
+    // Restore the saved LED state after all startup commands.
+    airCmd(airLed ? "LED:ON" : "LED:OFF");
+    Serial.printf("NIXIE LED RESTORED: %s | Brightness: %u%%\n",
+                  airLed ? "ON" : "OFF", airLedBright);
 }
 
 static void airTick() {
