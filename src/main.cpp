@@ -190,7 +190,7 @@ static Mode2Layout mode2Layout[CAN_VALUE_COUNT] = {
     { true,   20, 275, "E-Gas"       },
     { true,   20, 310, "E-Target"    },
     { true,   20, 345, "Engine Temp" },
-    { false,  20, 380, "Air Temp"    },
+    { true,  20, 380, "Air Temp"    },
 
     { true,  410,  65, "ECU Temp"    },
     { true,  410, 100, "Oil Temp"    },
@@ -830,20 +830,26 @@ static void updateCANScreen() {
         default: break;
         }
 
-        char text[80];
+             char text[32];
+
         if (!valid) {
-            snprintf(text, sizeof(text), "%s: ---", mode2Layout[i].name);
+            snprintf(text, sizeof(text), "---");
+
         } else if (isFloat) {
-            snprintf(text, sizeof(text), "%s: %.*f%s",
-                     mode2Layout[i].name, decimals, (double)fv, unit);
+            snprintf(text, sizeof(text), "%.*f",
+                     decimals, (double)fv);
+
         } else {
-            snprintf(text, sizeof(text), "%s: %lu%s",
-                     mode2Layout[i].name, (unsigned long)iv, unit);
+            snprintf(text, sizeof(text), "%lu",
+                     (unsigned long)iv);
         }
-        lv_label_set_text(label, text);
+
+        // Update only when value changes
+        if (strcmp(lv_label_get_text(label), text) != 0) {
+            lv_label_set_text(label, text);
+        }
     }
 }
-
 // ============================================================
 // FIND MODE 2 BUTTON IN GENERATED UI
 // ============================================================
